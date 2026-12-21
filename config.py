@@ -1,0 +1,72 @@
+MAX_DAYS = 90
+#ESTADO INICIAL
+INIT_H = 50
+INIT_S = 80
+INIT_G = 0.0
+INIT_W = 0.0
+
+#CLIMA
+WEATHER ={
+    0: (0.45,0,8),
+    1: (0.30,0,5),
+    2: (0.15,5,3),
+    3: (0.10,10,2),
+}
+
+WEATHER_CODES = [0,1,2,3]
+WEATHER_WEIGHTS = [45,30,15,10]
+WEATHER_NAME = {
+    0:"Soleado",
+    1:"Nublado",
+    2:"Lluvia Ligera",
+    3:"Lluvia Fuerte"}
+
+N_ACTIONS = 4
+
+ACTION_NAME={
+    0:"No Regar",
+    1:"Riego Bajo",
+    2:"Riego Medio",
+    3:"Riego Alto"
+}
+
+K_HUMIDITY = 1
+
+#SEMILLAS
+TRAIN_SEEDS_START = 0
+TRAIN_SEEDS_END = 100000
+VALIDATION_SEEDS = list(range(100_000,100_100))
+TEST_SEEDS = list(range(200_000,200_100))
+RANDOM_BASELINE_OFFSET = 300_000
+
+MAX_GROWTH=100.0
+TERMINAL_DEATH=-30
+TERMINAL_SURVIVE_BASE=20
+TERMINAL_SURVIVE_GROWTH_FACTOR=0.5
+
+def phase_of_day(day: int) -> int:
+    if day <= 30 : return 0
+    if day <= 30 : return 1
+    return 2
+
+
+def irrigation_of(action:int) ->int:
+    return 5*action
+
+def delta_s_for_humidity(h: int) ->int:
+    if (45 <= h <=75): return 3
+    if (30 <= h <=44) or (76 <= h <=85) : return 1
+    if (20 <= h <=29) or (86 <= h <=95) : return -3
+    return -6
+
+def reward_h_for_humidity(h:int) ->int:
+    if (45 <= h <=75): return 5
+    if (30 <= h <=44) or (76 <= h <=85) : return 2
+    if (20 <= h <=29) or (86 <= h <=95) : return -3
+    return -8
+
+def clip(x,lo=0,hi=100):
+    if x < lo: return lo
+    if x > hi: return hi
+    return x
+    
