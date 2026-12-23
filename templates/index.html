@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>AgroMind - Simulacion del agente</title>
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: 'Consolas', monospace; margin: 0; background: #1e2a38;
+         color: #e8eef5; }
+  header { background: #16202b; padding: 12px 20px; display: flex;
+           justify-content: space-between; align-items: center;
+           border-bottom: 2px solid #2a3b4d; }
+  header h1 { margin: 0; font-size: 18px; }
+  header .dia { font-size: 16px; color: #7ec8e3; }
+
+  .layout { display: grid; grid-template-columns: 2fr 1fr; gap: 16px;
+            padding: 16px; }
+  @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } }
+
+  .card { background: #24323f; border-radius: 10px; padding: 14px;
+          box-shadow: 0 2px 6px rgba(0,0,0,.3); }
+  .card h2 { margin: 0 0 10px 0; font-size: 14px; color: #7ec8e3;
+             text-transform: uppercase; letter-spacing: 1px; }
+
+
+  #parcela { position: relative; height: 340px; background: linear-gradient(
+               to bottom, #87CEEB 0%, #87CEEB 55%, #6b8e3d 55%, #6b8e3d 100%);
+             border-radius: 8px; overflow: hidden; }
+
+  #cielo { position: absolute; inset: 0; pointer-events: none; }
+  .sol { position: absolute; top: 20px; right: 30px; width: 60px; height: 60px;
+         background: #FFD700; border-radius: 50%; box-shadow: 0 0 30px #FFD700; }
+  .nube { position: absolute; width: 80px; height: 24px; background: #f0f0f0;
+          border-radius: 12px; opacity: .9; }
+  .nube::before { content: ""; position: absolute; width: 40px; height: 30px;
+                  background: #f0f0f0; border-radius: 50%; top: -12px; left: 15px; }
+  .nube.n1 { top: 30px; left: 20%; }
+  .nube.n2 { top: 60px; left: 55%; }
+  .nube.n3 { top: 20px; left: 75%; }
+  .lluvia { position: absolute; width: 2px; height: 14px; background: #7ec8e3;
+            top: 0; animation: caer 0.6s linear infinite; }
+  @keyframes caer { to { transform: translateY(340px); } }
+
+  #suelo { position: absolute; left: 50%; top: 55%; transform: translate(-50%, 0)
+           perspective(800px) rotateX(55deg); width: 560px; height: 340px;
+           background: #6b4423; border: 4px solid #4a2f18;
+           display: grid; grid-template-columns: repeat(8, 1fr);
+           grid-template-rows: repeat(5, 1fr); }
+  .celda { border: 1px solid #4a2f18; position: relative; }
+  .celda.agua { background: #2a7ab0; }
+  .planta { position: absolute; bottom: 2px; left: 50%; transform: translateX(-50%);
+            width: 6px; background: #2e8b2e; }
+  .planta::before { content: ""; position: absolute; top: -10px; left: -8px;
+                    width: 22px; height: 12px; background: #3cb371;
+                    border-radius: 3px; }
+  .papa { position: absolute; bottom: -8px; left: 50%; transform: translateX(-50%);
+          width: 10px; height: 6px; background: #D2B48C; border-radius: 2px;
+          display: none; }
+  .papa.visible { display: block; }
+
+
+  .indicador { margin-bottom: 10px; }
+  .indicador .fila { display: flex; justify-content: space-between;
+                     font-size: 13px; margin-bottom: 3px; }
+  .indicator { font-size: 14px; font-weight: bold; color: #7ec8e3; }
+  .barra { height: 10px; background: #1a2530; border-radius: 5px;
+           overflow: hidden; }
+  .barra > div { height: 100%; transition: width .3s; }
+  .barra.h > div { background: #4fa3d1; }
+  .barra.s > div { background: #5cb85c; }
+  .barra.g > div { background: #f0ad4e; }
+
+  .info-extra { font-size: 12px; color: #a8b8c8; margin-top: 8px; }
+
+
+  .controles { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 16px; }
+  button { padding: 8px 14px; border: none; border-radius: 6px;
+           background: #2a7ab0; color: white; cursor: pointer;
+           font-family: inherit; font-size: 13px; }
+  button:hover { background: #3891cc; }
+  button:disabled { background: #445566; cursor: not-allowed; }
+  button.primary { background: #2e8b2e; }
+  button.primary:hover { background: #3cb371; }
+  button.warn { background: #b02a2a; }
+  button.warn:hover { background: #cc3838; }
+
+  select, input { padding: 6px; border-radius: 4px; border: 1px solid #3a4a5a;
+                  background: #16202b; color: #e8eef5; font-family: inherit; }
+
+  #log { background: #0f171f; color: #c8d6e5; padding: 10px;
+         height: 160px; overflow-y: auto; font-size: 12px;
+         border-radius: 6px; white-space: pre; }
+
+
+  .train-grid { display: grid; grid-template-columns: repeat(4, 1fr);
+                gap: 8px; font-size: 12px; }
+  .train-grid label { display: flex; flex-direction: column; gap: 3px; }
+  .train-grid input, .train-grid select { width: 100%; }
+  progress { width: 100%; height: 16px; margin-top: 8px; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>AgroMind / Simulacion del agente</h1>
+  <div class="dia">DIA <span id="dia">-</span> / 90</div>
+</header>
+
+<div class="controles">
+  <label>Agente:
+    <select id="agent">
+      <option>Q-Learning</option><option>SARSA</option>
+      <option>Aleatorio</option><option>Riego fijo</option>
+      <option>Riego por umbral</option>
+    </select>
+  </label>
+  <label>Semilla: <input id="seed" type="number" value="0" style="width:80px"></label>
+  <button class="primary" onclick="nuevo()">Nuevo episodio</button>
+  <button onclick="paso()">Siguiente dia</button>
+  <button onclick="temporada()">Temporada completa</button>
+  <button onclick="trazabilidad()">Exportar trazabilidad CSV</button>
+</div>
+
+<div class="layout">
+  <div class="card">
+    <h2>Parcela virtual</h2>
+    <div id="parcela">
+      <div id="cielo"></div>
+      <div id="suelo"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Indicadores</h2>
+    <div class="indicador">
+      <div class="fila"><span>Humedad</span><span class="indicator" id="H-val">-</span></div>
+      <div class="barra h"><div id="H-bar" style="width:0%"></div></div>
+    </div>
+    <div class="indicador">
+      <div class="fila"><span>Salud</span><span class="indicator" id="S-val">-</span></div>
+      <div class="barra s"><div id="S-bar" style="width:0%"></div></div>
+    </div>
+    <div class="indicador">
+      <div class="fila"><span>Crecimiento</span><span class="indicator" id="G-val">-</span></div>
+      <div class="barra g"><div id="G-bar" style="width:0%"></div></div>
+    </div>
+    <div class="info-extra">
+      <div>Fase: <b id="fase">-</b></div>
+      <div>Clima: <b id="clima">-</b></div>
+      <div>Accion: <b id="accion">-</b></div>
+      <div>Agua acumulada: <b id="agua">-</b> mm</div>
+      <div>Recompensa dia: <b id="r-dia">-</b></div>
+      <div>Recompensa acum.: <b id="r-acum">-</b></div>
+      <div>Terminal: <b id="terminal">no</b></div>
+    </div>
+  </div>
+</div>
+
+<div class="card" style="margin: 0 16px;">
+  <h2>Registro de dias</h2>
+  <div id="log"></div>
+</div>
+
+<div class="card" style="margin: 16px;">
+  <h2>Entrenamiento</h2>
+  <div class="train-grid">
+    <label>Algoritmo
+      <select id="t-alg"><option>Q-Learning</option><option>SARSA</option></select>
+    </label>
+    <label>Episodios
+      <input id="t-eps" type="number" value="500" min="100">
+    </label>
+    <label>alpha
+      <input id="t-alpha" type="number" step="0.01" value="0.1">
+    </label>
+    <label>gamma
+      <input id="t-gamma" type="number" step="0.01" value="0.95">
+    </label>
+    <label>eps inicial
+      <input id="t-eps0" type="number" step="0.01" value="1.0">
+    </label>
+    <label>eps minimo
+      <input id="t-epsmin" type="number" step="0.01" value="0.05">
+    </label>
+    <label>eps decay
+      <input id="t-decay" type="number" step="0.001" value="0.995">
+    </label>
+    <label>Semilla agente
+      <input id="t-seed" type="number" value="0">
+    </label>
+  </div>
+  <button class="primary" onclick="entrenar()" id="btn-train"
+          style="margin-top:10px;">Iniciar entrenamiento</button>
+  <progress id="t-prog" value="0" max="100"></progress>
+  <div id="t-log" style="font-size:12px;color:#a8b8c8;margin-top:6px;"></div>
+</div>
+
+<script>
+const WEATHER = {0:"Soleado", 1:"Nublado", 2:"Lluvia ligera", 3:"Lluvia fuerte"};
+const PHASE = ["Temprana", "Media", "Tardia"];
+const ACTION = ["No regar", "Riego bajo", "Riego medio", "Riego alto"];
+let currentState = null;
+let currentAgent = "Q-Learning";
+
+
+function construirParcela() {
+  const suelo = document.getElementById("suelo");
+  suelo.innerHTML = "";
+  for (let i = 0; i < 40; i++) {
+    const celda = document.createElement("div");
+    celda.className = "celda";
+    // rio en el centro (dos columnas)
+    if (i % 8 === 4 && (i >= 10 && i < 30)) celda.classList.add("agua");
+    const planta = document.createElement("div");
+    planta.className = "planta";
+    planta.style.height = "4px";
+    const papa = document.createElement("div");
+    papa.className = "papa";
+    celda.appendChild(planta);
+    celda.appendChild(papa);
+    suelo.appendChild(celda);
+  }
+}
+
+
+function dibujarClima(weather) {
+  const cielo = document.getElementById("cielo");
+  cielo.innerHTML = "";
+  if (weather === 0) {
+    cielo.innerHTML = '<div class="sol"></div>';
+  } else if (weather === 1) {
+    cielo.innerHTML = '<div class="nube n1"></div><div class="nube n2"></div>';
+  } else if (weather === 2) {
+    cielo.innerHTML = '<div class="nube n1"></div><div class="nube n2"></div>' +
+                      '<div class="nube n3"></div>';
+    for (let i = 0; i < 40; i++) {
+      const g = document.createElement("div");
+      g.className = "lluvia";
+      g.style.left = (Math.random() * 100) + "%";
+      g.style.animationDelay = (Math.random() * 0.6) + "s";
+      cielo.appendChild(g);
+    }
+  } else {
+    cielo.innerHTML = '<div class="nube n1" style="background:#888"></div>' +
+                      '<div class="nube n2" style="background:#888"></div>';
+    for (let i = 0; i < 80; i++) {
+      const g = document.createElement("div");
+      g.className = "lluvia";
+      g.style.left = (Math.random() * 100) + "%";
+      g.style.animationDelay = (Math.random() * 0.4) + "s";
+      g.style.height = "20px";
+      cielo.appendChild(g);
+    }
+  }
+}
+
+
+function dibujarPlantas(G) {
+  const escala = Math.min(1, G / 180);
+  const plantas = document.querySelectorAll("#suelo .planta");
+  const papas = document.querySelectorAll("#suelo .papa");
+  plantas.forEach((p, i) => {
+    // altura entre 4 y 90 px según crecimiento
+    p.style.height = (4 + escala * 90) + "px";
+  });
+  papas.forEach((p) => {
+    p.classList.toggle("visible", escala > 0.4);
+  });
+}
+
+
+function actualizarUI(s, extra = {}) {
+  currentState = s;
+  document.getElementById("dia").textContent = s.day;
+  document.getElementById("H-val").textContent = s.H + "%";
+  document.getElementById("S-val").textContent = s.S + "%";
+  document.getElementById("G-val").textContent =
+    (s.G || 0).toFixed(1) + " / 180";
+  document.getElementById("H-bar").style.width = s.H + "%";
+  document.getElementById("S-bar").style.width = s.S + "%";
+  document.getElementById("G-bar").style.width =
+    Math.min(100, (s.G || 0) / 1.8) + "%";
+  document.getElementById("fase").textContent = PHASE[s.phase];
+  document.getElementById("clima").textContent = WEATHER[s.weather];
+  document.getElementById("agua").textContent = (s.W || 0).toFixed(0);
+  if (extra.action !== undefined)
+    document.getElementById("accion").textContent = ACTION[extra.action];
+  if (extra.reward_daily !== undefined)
+    document.getElementById("r-dia").textContent =
+      extra.reward_daily.toFixed(2);
+  if (extra.acc_reward !== undefined)
+    document.getElementById("r-acum").textContent =
+      extra.acc_reward.toFixed(2);
+  document.getElementById("terminal").textContent =
+    (s.S === 0 || s.day > 90) ? "SI" : "no";
+  dibujarClima(s.weather);
+  dibujarPlantas(s.G || 0);
+}
+
+function log(msg) {
+  const el = document.getElementById("log");
+  el.textContent += msg + "\n";
+  el.scrollTop = el.scrollHeight;
+}
+
+
+async function nuevo() {
+  document.getElementById("log").textContent = "";
+  currentAgent = document.getElementById("agent").value;
+  const r = await fetch("/api/nuevo", {
+    method: "POST", headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({agent: currentAgent,
+                          seed: document.getElementById("seed").value})
+  });
+  const d = await r.json();
+  actualizarUI(d.state, {action: undefined, reward_daily: 0, acc_reward: 0});
+  log(`Nuevo episodio | Agente: ${d.agent} | Clima dia 1: ${d.state.weather_name}`);
+}
+
+async function paso() {
+  const r = await fetch("/api/paso", {method: "POST"});
+  const d = await r.json();
+  if (d.error) { log("ERROR: " + d.error); return; }
+  actualizarUI(d.state, {action: d.action, reward_daily: d.reward_daily,
+                         acc_reward: d.acc_reward});
+  log(`Dia ${d.state.day} | ${WEATHER[d.state.weather]} | ` +
+      `a=${d.action} | H=${d.state.H} S=${d.state.S} ` +
+      `G=${d.state.G.toFixed(1)} W=${d.state.W} | ` +
+      `R=${d.reward_daily.toFixed(2)} Acum=${d.acc_reward.toFixed(2)}`);
+  if (d.done) {
+    log(`=== FIN | bono terminal: ${d.reward_terminal.toFixed(2)} ===`);
+  }
+}
+
+async function temporada() {
+  log("=== Ejecutando temporada completa ===");
+  const r = await fetch("/api/temporada", {method: "POST"});
+  const d = await r.json();
+  if (d.error) { log("ERROR: " + d.error); return; }
+  actualizarUI(d.state, {acc_reward: d.acc_reward});
+  log(`=== Temporada terminada en ${d.days} dias | ` +
+      `${d.survived ? "VIVIO" : "MURIO"} | ` +
+      `R acum=${d.acc_reward.toFixed(2)} | ` +
+      `bono terminal=${d.reward_terminal.toFixed(2)} ===`);
+}
+
+async function trazabilidad() {
+  const r = await fetch("/api/trazabilidad");
+  const d = await r.json();
+  log("CSV de trazabilidad guardado en: " + d.path);
+}
+
+
+async function entrenar() {
+  const btn = document.getElementById("btn-train");
+  btn.disabled = true;
+  document.getElementById("t-log").textContent = "";
+  const body = {
+    alg: document.getElementById("t-alg").value,
+    episodes: parseInt(document.getElementById("t-eps").value),
+    alpha: parseFloat(document.getElementById("t-alpha").value),
+    gamma: parseFloat(document.getElementById("t-gamma").value),
+    eps_start: parseFloat(document.getElementById("t-eps0").value),
+    eps_min: parseFloat(document.getElementById("t-epsmin").value),
+    eps_decay: parseFloat(document.getElementById("t-decay").value),
+    seed: parseInt(document.getElementById("t-seed").value),
+  };
+  const r = await fetch("/api/entrenar", {
+    method: "POST", headers: {"Content-Type": "application/json"},
+    body: JSON.stringify(body)
+  });
+  const d = await r.json();
+  if (d.error) {
+    document.getElementById("t-log").textContent = d.error;
+    btn.disabled = false;
+    return;
+  }
+
+  const timer = setInterval(async () => {
+    const pr = await fetch("/api/progreso");
+    const pd = await pr.json();
+    const pct = pd.total ? (100 * pd.progress / pd.total) : 0;
+    document.getElementById("t-prog").value = pct;
+    const tlog = document.getElementById("t-log");
+    tlog.textContent = pd.log.slice(-5).join("\n");
+    if (!pd.running) {
+      clearInterval(timer);
+      btn.disabled = false;
+      document.getElementById("t-log").textContent +=
+        "\nEntrenamiento finalizado.";
+    }
+  }, 500);
+}
+
+
+construirParcela();
+nuevo();
+</script>
+</body>
+</html>

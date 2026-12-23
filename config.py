@@ -44,6 +44,13 @@ TERMINAL_DEATH=-30
 TERMINAL_SURVIVE_BASE=20
 TERMINAL_SURVIVE_GROWTH_FACTOR=0.5
 
+N_PHASES = 3
+N_H_LEVELS =5
+N_WEATHERS = 4 
+N_H_LEVELS= 4
+N_STATES = N_PHASES*N_H_LEVELS*N_WEATHERS*N_H_LEVELS
+
+
 def phase_of_day(day: int) -> int:
     if day <= 30 : return 0
     if day <= 30 : return 1
