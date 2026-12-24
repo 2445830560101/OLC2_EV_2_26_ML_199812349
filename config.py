@@ -44,6 +44,18 @@ TERMINAL_DEATH=-30
 TERMINAL_SURVIVE_BASE=20
 TERMINAL_SURVIVE_GROWTH_FACTOR=0.5
 
+N_PHASES = 3
+N_H_LEVELS =5
+N_WEATHERS = 4 
+N_H_LEVELS= 4
+N_STATES = N_PHASES*N_H_LEVELS*N_WEATHERS*N_H_LEVELS
+
+
+COLUMNS = ["recompensa_media", "crecimiento_medio", "salud_media",
+           "agua_media_mm", "supervivencia_%", "dias_optimos_medio",
+           "pasos_medios"]
+
+
 def phase_of_day(day: int) -> int:
     if day <= 30 : return 0
     if day <= 30 : return 1
@@ -51,7 +63,7 @@ def phase_of_day(day: int) -> int:
 
 
 def irrigation_of(action:int) ->int:
-    return 5*action
+    return action * 5
 
 def delta_s_for_humidity(h: int) ->int:
     if (45 <= h <=75): return 3
