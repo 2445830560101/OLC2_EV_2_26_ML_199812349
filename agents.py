@@ -49,7 +49,7 @@ class TabularAgent:
     
     def save (self,path):
         with open(path,"wb") as f:
-            pickle.dump({"Q":dict(self.Q),"epsilon":self.epsilon,"cfg":self.cfg.to_dict()})
+            pickle.dump({"Q":dict(self.Q),"epsilon":self.epsilon,"cfg":self.cfg.to_dict()},f)
     
     def load(self,path):
         with open(path,"rb") as f:
@@ -60,7 +60,7 @@ class TabularAgent:
         self.cfg=AgentConfig(**cfg_d)
     
 
-class QLearninAgent(TabularAgent):
+class QLearningAgent(TabularAgent):
     def update(self,state,action,reward,next_state,done):
         row=self._row(discretize(state))
         target=reward
