@@ -211,7 +211,7 @@ donde `a'` es la acción que el agente **realmente eligió** en `s'` con la pol�
 | Entrenamiento | ε-greedy: con probabilidad ε -> acción uniforme; con 1−ε -> máximo Q. Empates -> aleatorio |
 | Evaluación | ε = 0; empates -> **menor código de acción**; no modifica Q |
 
-### 4.4 Ejemplo numérico (pág. 15)
+### 4.4 Ejemplo numérico 
 
 Con α=0.1, γ=0.95, r=5, Q(s,a)=2 y Q(s')=[2, 6, 4, 1]:
 
