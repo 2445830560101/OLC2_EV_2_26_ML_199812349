@@ -116,8 +116,18 @@ def temporada():
     global last_reward_daily, last_reward_terminal
     if state is None:
         return jsonify({"error": "primero /api/nuevo"}), 400
+    
+    if state.S ==0 or state.day >= C.MAX_DAYS:
+        return jsonify({
+            "state": _state_dict(state),
+            "days": len(trace),
+            "survived": (state.S > 0 and state.day == C.MAX_DAYS),
+            "acc_reward": acc_reward,
+            "reward_terminal": last_reward_terminal,
+            "error": "temporada ya terminada; pulsa Nuevo episodio",
+        })
 
-    while not (state.S == 0 or state.day > C.MAX_DAYS):
+    while not (state.S == 0 or state.day == C.MAX_DAYS):
         action = agent.greedy_action(state)
         res = env.step(action)
         state = res.next_state
