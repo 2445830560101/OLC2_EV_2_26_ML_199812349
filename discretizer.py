@@ -17,6 +17,6 @@ def phase_code(day:int)->int:
     return 2
 
 def discretize(state) -> tuple:
-    return (phase_code(state.day),h_level(state.H),state.weather,s_level(state.s))
+    return (phase_code(state.day),h_level(state.H),state.weather,s_level(state.S))
 
     

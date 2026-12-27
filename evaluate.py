@@ -3,6 +3,8 @@ import config as C
 from environment import AgroMindEnv
 from train import run_episode 
 
+from agents import RandomBaseline, FixedIrrigationBaseline, ThresholdBaseline
+
 def evaluate_agent(agent,seeds:list[int])->dict:
     env =AgroMindEnv()
     rewards,growths,healths,waters,optimal,steps=[],[],[],[],[],[]
@@ -13,7 +15,7 @@ def evaluate_agent(agent,seeds:list[int])->dict:
         growths.append(st.final_G)
         healths.append(st.final_S)
         waters.append(st.final_W)
-        optimal.append(st.optimal_days)
+        optimal.append(st.optimal_day)
         steps.append(st.days)
         if st.survived:
             surv+=1
@@ -42,7 +44,16 @@ def compare_all(agents:dict,seeds:list[int]=None) ->dict:
               f"Dias opt {r['dias_optimos_medio']:5.1f}")
     return results
         
-        
+if __name__ == "__main__":
+    print("--- Evaluación Rápida de Líneas Base ---")    
+    test_seeds = C.TEST_SEEDS[:10]     
+    baselines = {
+        "Aleatorio": RandomBaseline(),
+        "Riego Fijo": FixedIrrigationBaseline(),
+        "Umbral H<45": ThresholdBaseline()
+    }
+    
+    compare_all(baselines, seeds=test_seeds)        
         
     
 

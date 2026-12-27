@@ -7,9 +7,9 @@ class State:
     day: int
     H:int
     S:int
-    G:int
-    W:float
-    weather: int
+    G:float = 0.0
+    W:float = 0.0
+    weather: int = 0
     
     @property
     def phase(self) ->int:
@@ -22,7 +22,7 @@ class StepResult:
     reward_daily:float
     reward_terminal:float
     done:bool
-    inf:dict = field(default_factory=dict)
+    info:dict = field(default_factory=dict)
 
 class AgroMindEnv:
     def __init__(self,seed:int | None = None):
@@ -61,7 +61,7 @@ class AgroMindEnv:
         if S_new==0:
             dG=0.0
         elif 45<=H_new <=75 and S_new >=70:
-            dF=2.0
+            dG=2.0
         elif 30<=H_new <=85 and S_new >=40:
             dG=1.0
         else:

@@ -1,7 +1,7 @@
 import random
 import pickle
 import config as C 
-from discretizer import discretize # type: ignore
+from discretizer import discretize
 
 N_ACTIONS = C.N_ACTIONS
 
@@ -20,6 +20,7 @@ def _greedy_min_tie(q_row):
     for a in range(N_ACTIONS):
         if q_row[a] == best:
             return a
+    return 0
 
 class TabularAgent:
     def __init__(self,cfg=None,seed=None):
@@ -73,12 +74,12 @@ class SarsaAgent(TabularAgent):
         row =self._row(discretize(state))
         target = reward
         if not done:
-            target+=self.cfg.gamma*self._row(discretize(next_state))[next_action]
-        row[action] += self.cfg.alpha*(target-row[action])
+            target += self.cfg.gamma * self._row(discretize(next_state))[next_action]
+        row[action] += self.cfg.alpha * (target - row[action])
         
 
 class RandomBaseline:
-    nane="Aleatorio"
+    name="Aleatorio"
     def __init__(self, seed_offset=None):
         self.seed_offset =(seed_offset if seed_offset is not None
                            else C.RANDOM_BASELINE_OFFSET)

@@ -1,0 +1,6 @@
+agente,recompensa_media,crecimiento_medio,salud_media,agua_media_mm,supervivencia_%,dias_optimos_medio,pasos_medios
+Q-Learning,478.38,173.74,99.81,370.6,100.0,83.93,90
+SARSA,477.24,173.44,99.88,372.0,100.0,83.62,90
+Aleatorio,-185.47,22.83,0,249.45,0.0,7.6,32.36
+Riego fijo,-18.47,72.65,19.28,319.95,28.0,27.16,63.99
+Riego por umbral,378.3,143.32,100,361.9,100.0,53.32,90

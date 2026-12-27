@@ -25,6 +25,7 @@ def run_episode(agent,env:AgroMindEnv,seed:int,training:bool,trace:list | None=N
     env.reset_with_weather(make_weather(seed))
     if hasattr(agent,"start_episode"):
         agent.start_episode(seed)
+        
     state=env.state
     total_r=0.0
     days=0
@@ -35,43 +36,43 @@ def run_episode(agent,env:AgroMindEnv,seed:int,training:bool,trace:list | None=N
         action = agent.select_action(state)
     else:
         action = None
+        
     while True:
+        if not (isinstance(agent, SarsaAgent) and training):
+            action = agent.select_action(state) if training else agent.greedy_action(state)
+            
+        if action is None:
+            raise ValueError("La acción es None. Verifica la lógica de selección del agente.")
+
         res=env.step(action)
         days+=1
         total_r +=res.reward
-        if 45<=res.info["H_env"] <=75:
+        
+        if 45<=res.info["H_new"] <=75:
             optimal_day +=1
         if res.next_state.S > 0:
             alive_days +=1
             
         if trace is not None:
             trace.append({"day":days,"weather":state.weather,"action":action,"H":res.info["H_new"],"S":res.info["S_new"],"dG":res.info["dG"],"reward":res.reward,"done":res.done})
-            
-        if res.done:
-            agent.update(state,action,res.reward,res.next_state,0,True)
-            state=res.next_state
-            break
-        next_action=agent.select_action(res.next_state)
-        agent.update(state,action,res.reward,res.next_state,next_action,False)
-        state,action=res.next_state,next_action
-    else:
-        while True:
-            action=(agent.select_action(state) if training else agent.greedy_action(state))
-            res=env.step(action)
-            days+=1
-            total_r +=res.reward
-            if 45<=res.info["H_new"] <=75:
-                optimal_day +=1
-            if res.next_state.S>0:
-                alive_days +=1
-            if trace is not None:
-                trace.append({"day": days, "weather": state.weather,"action": action, "H": res.info["H_new"],"S": res.info["S_new"], "dG": res.info["dG"],"reward": res.reward, "done": res.done})
-            if isinstance(agent,QLearningAgent):
-                agent.update(state,action,res.reward,res.next_state,res.done)
-            state=res.next_state
+        
+        if isinstance(agent, SarsaAgent) and training:
             if res.done:
-                break
-    agent.end_episode()
+                agent.update(state,action,res.reward,res.next_state,0,True)
+            else:
+                next_action=agent.select_action(res.next_state)
+                agent.update(state,action,res.reward,res.next_state,next_action,False)
+                action = next_action                
+        elif isinstance(agent, QLearningAgent):
+            agent.update(state, action, res.reward, res.next_state, res.done)            
+            
+        
+        state=res.next_state
+        if res.done:
+            break
+        
+    if hasattr(agent,"end_episode"):
+        agent.end_episode()   
     return EpisodeStats(episode=0,seed=seed,total_reward=total_r,days=days,final_G=state.G,final_S=state.S,final_W=state.W,survived=(state.S>0 and days==C.MAX_DAYS),optimal_day=optimal_day,alive_day=alive_days,)
 
 def train_agent(agent,n_episodes:int,seed_start:int=0,verbose_every:int =200):
