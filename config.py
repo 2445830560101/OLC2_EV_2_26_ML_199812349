@@ -7,15 +7,15 @@ INIT_W = 0.0
 
 #CLIMA
 WEATHER ={
-    0: (0.45,0,8),
-    1: (0.30,0,5),
-    2: (0.15,5,3),
-    3: (0.10,10,2),
+    0: (0.45,0,8),     #Soleado
+    1: (0.30,0,5),     #Nublado
+    2: (0.15,5,3),     #Lluvia Ligera
+    3: (0.10,10,2),    #Lluvia Fuerte
 }
 
 WEATHER_CODES = [0,1,2,3]
 WEATHER_WEIGHTS = [45,30,15,10]
-WEATHER_NAME = {
+WEATHER_NAMES = {
     0:"Soleado",
     1:"Nublado",
     2:"Lluvia Ligera",
@@ -47,8 +47,8 @@ TERMINAL_SURVIVE_GROWTH_FACTOR=0.5
 N_PHASES = 3
 N_H_LEVELS =5
 N_WEATHERS = 4 
-N_H_LEVELS= 4
-N_STATES = N_PHASES*N_H_LEVELS*N_WEATHERS*N_H_LEVELS
+N_S_LEVELS= 4
+N_STATES = N_PHASES * N_H_LEVELS * N_WEATHERS * N_S_LEVELS
 
 
 COLUMNS = ["recompensa_media", "crecimiento_medio", "salud_media",
@@ -58,14 +58,14 @@ COLUMNS = ["recompensa_media", "crecimiento_medio", "salud_media",
 
 def phase_of_day(day: int) -> int:
     if day <= 30 : return 0
-    if day <= 30 : return 1
+    if day <= 60 : return 1
     return 2
 
 
-def irrigation_of(action:int) ->int:
+def irrigation_of(action:int) -> int:
     return action * 5
 
-def delta_s_for_humidity(h: int) ->int:
+def delta_s_for_humidity(h: int) -> int:
     if (45 <= h <=75): return 3
     if (30 <= h <=44) or (76 <= h <=85) : return 1
     if (20 <= h <=29) or (86 <= h <=95) : return -3
