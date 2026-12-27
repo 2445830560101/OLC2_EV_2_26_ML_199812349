@@ -393,6 +393,8 @@ entre regar poco y morir (Riego fijo, Aleatorio) vs regar bien y crecer (Q-Learn
 
 
 ---
+Manual Tecnico PDF
+![Manual Tecnico](docs/manual_tecnico.pdf)
 
 ## 9. Referencias
 

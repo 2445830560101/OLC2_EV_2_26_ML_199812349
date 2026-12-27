@@ -188,3 +188,7 @@ Gráfica de recompensa por episodio durante el entrenamiento. La línea sólida 
 
 ### 5.3 reportes/trazabilidad.csv
 Detalle día a día de una temporada: día, acción, H, S, G, W, recompensa y si terminó.
+
+Manual Usuario PDF
+![Manual Usuario](docs/manual_usuario.pdf)
+
