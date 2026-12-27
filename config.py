@@ -1,9 +1,9 @@
 MAX_DAYS = 90
 #ESTADO INICIAL
-INIT_H = 50
-INIT_S = 80
-INIT_G = 0.0
-INIT_W = 0.0
+INIT_H = 50   #Humedad
+INIT_S = 80   #Salud
+INIT_G = 0.0  #Crecimiento
+INIT_W = 0.0  #Agua
 
 #CLIMA
 WEATHER ={
@@ -14,7 +14,7 @@ WEATHER ={
 }
 
 WEATHER_CODES = [0,1,2,3]
-WEATHER_WEIGHTS = [45,30,15,10]
+WEATHER_WEIGHTS = [45,30,15,10] #pesos
 WEATHER_NAMES = {
     0:"Soleado",
     1:"Nublado",
