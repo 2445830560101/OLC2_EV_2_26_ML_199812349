@@ -14,20 +14,28 @@ AgroMind está construido en Python 3 con una arquitectura en capas, sin librer�
 │ Interfaz web local (app.py + templates/index.html)      │
 │ Flask, HTML/CSS/JS                                      │
 └───────────────────────┬─────────────────────────────────┘
+
                         │ HTTP JSON
+
 ┌───────────────────────▼─────────────────────────────────┐
 │ Orquestación (main.py, experiments.py)                  │
 └───────────────────────┬─────────────────────────────────┘
+
                         │
+
 ┌───────────────────────▼─────────────────────────────────┐
 │ Agentes (agents.py)                                     │
 │ Q-Learning, SARSA, Aleatorio, Riego fijo, Umbral        │
 └───────────────────────┬─────────────────────────────────┘
+
                         │
+
 ┌───────────────────────▼─────────────────────────────────┐
 │ Discretización (discretizer.py) — 240 estados           │
 └───────────────────────┬─────────────────────────────────┘
+
                         │
+                        
 ┌───────────────────────▼─────────────────────────────────┐
 │ Simulador MDP (environment.py, config.py)               │
 │ Humedad, salud, crecimiento, agua, recompensas          │
